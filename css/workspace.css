@@ -1,0 +1,70 @@
+/* Workspace, SVG board, simulation controls, event log, timing diagram */
+#workspace-wrap{display:flex;flex-direction:column;min-width:0;background:var(--black)}
+#workspace-toolbar{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--dark);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--grey)}
+#workspace-toolbar .spacer{flex:1}
+#workspace-toolbar button{padding:4px 10px;font-size:12.5px}
+.status{font-weight:700}
+.status.running{color:var(--green)}
+.status.paused{color:var(--grey)}
+#board-holder{position:relative;flex:1;min-height:130px;overflow:hidden}
+#board{width:100%;height:100%;display:block;background:var(--black);cursor:default;touch-action:none}
+#board .grid-line{stroke:#17211a;stroke-width:1}
+#board-empty-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);color:var(--grey);font-size:12.5px;background:rgba(16,23,19,.85);border:1px solid var(--line);border-radius:8px;padding:6px 12px;pointer-events:none;white-space:nowrap}
+#board-empty-hint[hidden]{display:none}
+
+/* wires */
+#board .wire{fill:none;stroke-width:3;stroke-linejoin:round;pointer-events:none;transition:stroke .12s}
+#board .wire.high{stroke:var(--green);filter:drop-shadow(0 0 3px rgba(110,231,160,.55))}
+#board .wire.low{stroke:var(--grey)}
+#board .wire.unknown{stroke:#54645a;stroke-dasharray:6 4}
+#board .wire.selected{stroke:var(--white);stroke-width:4}
+#board .wire.preview{stroke:var(--green);stroke-dasharray:5 4;opacity:.8}
+#board .wire.preview.invalid{stroke:#e05a4e}
+#board .wire-hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+
+/* components */
+#board .component{cursor:grab}
+#board .component:active{cursor:grabbing}
+#board .component.selected .gate-body,#board .component.selected .comp-box{stroke:var(--green);stroke-width:2.5}
+#board .gate-body{fill:#16211a;stroke:var(--off);stroke-width:1.8}
+#board .comp-box{fill:#16211a;stroke:var(--off);stroke-width:1.8}
+#board .comp-type{fill:var(--green);font-size:11px;font-weight:700;text-anchor:middle;font-family:inherit}
+#board .comp-name{fill:var(--off);font-size:12px;font-weight:600;text-anchor:middle;font-family:inherit}
+#board .pin-label{fill:var(--grey);font-size:10px;font-weight:700;font-family:inherit}
+#board .pin-label.in{text-anchor:start}
+#board .pin-label.out{text-anchor:end}
+#board .pin{stroke:var(--black);stroke-width:2;cursor:pointer}
+#board .pin:hover{stroke:var(--white)}
+#board .pin-out{fill:var(--dgreen)}
+#board .pin-in{fill:#3a4a3f}
+#board .pin.val-1{fill:var(--green)}
+#board .pin.val-X{fill:#c8a24a}
+#board .toggle-track.off{fill:#26332a;stroke:var(--grey)}
+#board .toggle-track.on{fill:var(--dgreen);stroke:var(--green)}
+#board .toggle-knob{fill:var(--white)}
+#board .clock-wave{fill:none;stroke:var(--green);stroke-width:2}
+#board .led.lit{fill:var(--green);stroke:#d9ffe6;filter:drop-shadow(0 0 6px rgba(110,231,160,.8))}
+#board .led.dark{fill:#1c2820;stroke:var(--grey)}
+#board .led.unknown{fill:#2a2413;stroke:#c8a24a;stroke-dasharray:3 2}
+#board .probe-val{font-size:22px;font-weight:800;text-anchor:middle;font-family:inherit}
+
+/* simulation bar + log */
+#sim-controls{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--dark);border-top:1px solid var(--line);flex-wrap:wrap}
+#sim-controls button{padding:7px 14px}
+.speed-label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--grey);margin-left:8px}
+.speed-label input{width:130px}
+#warn-badge{color:#c8a24a;font-size:12px;margin-left:auto}
+#event-log-wrap{background:var(--dark);border-top:1px solid var(--line);padding:6px 12px 8px}
+.log-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--grey);margin-bottom:4px}
+#event-log{list-style:none;margin:0;padding:0;max-height:86px;overflow-y:auto;font-size:12px;color:#b9cbbd}
+#event-log li{padding:2px 0;border-bottom:1px solid #141d17}
+#event-log li.err{color:#e08a80}
+#event-log .lt{color:var(--grey);margin-right:8px}
+
+/* timing diagram */
+#timing-panel{background:var(--dark);border-top:1px solid var(--line);padding:8px 12px}
+#timing-panel[hidden]{display:none}
+.timing-head{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--grey);margin-bottom:6px}
+.timing-head button{margin-left:auto;padding:3px 9px;font-size:12px}
+#timing-name{color:var(--green);font-weight:600}
+#waveform{width:100%;height:90px;display:block;background:var(--black);border:1px solid var(--line);border-radius:8px}

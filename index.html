@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GateCraft (Lite) — Digital Logic Simulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23101713'/><text x='50' y='68' font-size='58' font-family='Arial' font-weight='bold' fill='%236EE7A0' text-anchor='middle'>G</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/workspace.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <div class="logo">G</div>
+    <div>
+      <div class="brand-name">GateCraft <span>(Lite)</span></div>
+      <div class="brand-tag">Design. Connect. Simulate. Understand.</div>
+    </div>
+  </div>
+  <input id="project-name" value="Untitled Circuit" maxlength="60" aria-label="Project name">
+  <nav class="top-actions">
+    <button id="btn-new" title="New empty circuit">New</button>
+    <button id="btn-save" title="Save to browser storage (Ctrl+S)">Save</button>
+    <button id="btn-load" title="Load last saved circuit">Load</button>
+    <label class="file-btn" title="Import a GateCraft JSON file">Import JSON<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+    <button id="btn-export" title="Download circuit as JSON">Export JSON</button>
+    <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <button id="btn-settings" title="Settings">⚙ Settings</button>
+  </nav>
+</header>
+
+<div id="layout">
+  <aside id="sidebar">
+    <div class="side-head">Component Library</div>
+    <div class="side-hint">Drag onto the board, or click to place. Click a toggle switch on the board to flip it.</div>
+    <div id="palette"></div>
+    <div class="side-head">Circuit Presets</div>
+    <div id="preset-list"></div>
+  </aside>
+
+  <main id="workspace-wrap">
+    <div id="workspace-toolbar">
+      <span id="sim-status" class="status paused">● Paused</span>
+      <span id="tick-readout">Tick 0</span>
+      <span id="counts"></span>
+      <span class="spacer"></span>
+      <button id="zoom-out" title="Zoom out">−</button>
+      <span id="zoom-label">100%</span>
+      <button id="zoom-in" title="Zoom in">+</button>
+      <button id="zoom-fit" title="Fit circuit to screen">Fit</button>
+      <button id="btn-grid" title="Toggle grid">Grid</button>
+    </div>
+    <div id="board-holder">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="board-empty-hint">Drag components here, then click an output pin and an input pin to wire them.</div>
+    </div>
+    <div id="timing-panel" hidden>
+      <div class="timing-head"><span>Timing Diagram — watched signal</span><span id="timing-name"></span><button id="btn-wv-close">Hide</button></div>
+      <canvas id="waveform" width="900" height="90"></canvas>
+    </div>
+    <footer id="sim-controls">
+      <button id="btn-play" class="primary" title="Run simulation (Space)">▶ Play</button>
+      <button id="btn-pause" title="Pause">⏸ Pause</button>
+      <button id="btn-step" title="Execute exactly one tick">⏭ Single Step</button>
+      <button id="btn-reset" title="Reset tick &amp; signal state">↺ Reset</button>
+      <label class="speed-label">Tick speed <span id="speed-val">5</span>/s
+        <input id="speed" type="range" min="1" max="20" step="1" value="5">
+      </label>
+      <button id="btn-wave" title="Toggle timing diagram">∿ Timing</button>
+      <span id="warn-badge"></span>
+    </footer>
+    <div id="event-log-wrap">
+      <div class="log-head">Event Log</div>
+      <ul id="event-log"></ul>
+    </div>
+  </main>
+
+  <aside id="inspector-panel">
+    <div class="side-head">Inspector</div>
+    <div id="inspector"></div>
+  </aside>
+</div>
+
+<div id="settings-modal" hidden>
+  <div class="modal-card">
+    <h2>Settings</h2>
+    <label><input type="checkbox" id="set-grid" checked> Show 16px grid</label>
+    <label><input type="checkbox" id="set-snap" checked> Snap components to grid</label>
+    <label>Tick speed (ticks/sec) <input id="set-speed" type="range" min="1" max="20" value="5"><span id="set-speed-val">5</span></label>
+    <p class="modal-note">Circuits auto-save to this browser's LocalStorage. Export JSON for a portable backup.</p>
+    <div class="modal-actions">
+      <button id="btn-clear-storage">Clear saved circuit</button>
+      <button id="btn-settings-close" class="primary">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="context-menu" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="js/utils.js"></script>
+<script src="js/components.js"></script>
+<script src="js/simulator.js"></script>
+<script src="js/circuit.js"></script>
+<script src="js/wiring.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/serialization.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/history.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

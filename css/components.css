@@ -1,0 +1,4 @@
+/* Component-specific tweaks (shapes themselves are drawn in renderer.js) */
+#board .comp-box{rx:6}
+.palette-item .pdots .dot-in{color:#8fa398}
+.palette-item .pdots .dot-out{color:var(--green)}
