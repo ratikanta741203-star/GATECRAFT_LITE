@@ -1,0 +1,10 @@
+@page{size:landscape;margin:12mm}
+body{display:block;overflow:visible;background:#fff;color:#111}
+#scroll-progress,.skip-link,#topbar,#sidebar,#inspector-panel,#workspace-toolbar,#sim-controls,#event-log-wrap,.page-meta,#settings-modal,#confirm-modal,#help-modal,#cookie-banner,#btn-back-top,#contact-fab,#loading-overlay,#context-menu,#toast{display:none!important}
+#layout{display:block}
+#workspace-wrap{display:block;background:#fff}
+#board-holder{height:170mm;min-height:0;overflow:visible;background:#fff}
+#board{width:100%;height:100%;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#timing-panel{display:block!important;background:#fff;color:#111}
+#timing-panel[hidden]{display:none!important}
+#waveform{background:#fff}

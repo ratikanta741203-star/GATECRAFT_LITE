@@ -9,8 +9,11 @@
 <link rel="stylesheet" href="css/workspace.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
+<a class="skip-link" href="#workspace-wrap">Skip to content</a>
+<div id="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <header id="topbar">
   <div class="brand">
     <div class="logo">G</div>
@@ -21,13 +24,16 @@
   </div>
   <input id="project-name" value="Untitled Circuit" maxlength="60" aria-label="Project name">
   <nav class="top-actions">
+    <button id="btn-mobile-menu" aria-expanded="false" aria-controls="sidebar">☰ Library</button>
     <button id="btn-new" title="New empty circuit">New</button>
     <button id="btn-save" title="Save to browser storage (Ctrl+S)">Save</button>
     <button id="btn-load" title="Load last saved circuit">Load</button>
     <label class="file-btn" title="Import a GateCraft JSON file">Import JSON<input id="import-file" type="file" accept=".json,application/json" hidden></label>
     <button id="btn-export" title="Download circuit as JSON">Export JSON</button>
+    <button id="btn-copy-json" title="Copy circuit JSON to clipboard">Copy JSON</button>
     <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
     <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <button id="btn-help" title="Frequently asked questions">Help</button>
     <button id="btn-settings" title="Settings">⚙ Settings</button>
   </nav>
 </header>
@@ -36,6 +42,8 @@
   <aside id="sidebar">
     <div class="side-head">Component Library</div>
     <div class="side-hint">Drag onto the board, or click to place. Click a toggle switch on the board to flip it.</div>
+    <label class="search-label" for="site-search">Search components and presets</label>
+    <input id="site-search" type="search" placeholder="Search library…" autocomplete="off">
     <div id="palette"></div>
     <div class="side-head">Circuit Presets</div>
     <div id="preset-list"></div>
@@ -72,6 +80,7 @@
       <button id="btn-wave" title="Toggle timing diagram">∿ Timing</button>
       <span id="warn-badge"></span>
     </footer>
+    <div class="page-meta">Last updated: <time id="last-updated"></time></div>
     <div id="event-log-wrap">
       <div class="log-head">Event Log</div>
       <ul id="event-log"></ul>
@@ -82,6 +91,17 @@
     <div class="side-head">Inspector</div>
     <div id="inspector"></div>
   </aside>
+</div>
+
+<div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card">
+    <h2 id="confirm-title">Please confirm</h2>
+    <p id="confirm-message" class="modal-note"></p>
+    <div class="modal-actions">
+      <button id="btn-confirm-cancel">Cancel</button>
+      <button id="btn-confirm-accept" class="primary">Continue</button>
+    </div>
+  </div>
 </div>
 
 <div id="settings-modal" hidden>
@@ -98,6 +118,32 @@
   </div>
 </div>
 
+<div id="help-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-card help-card">
+    <h2 id="help-title">Frequently asked questions</h2>
+    <details><summary>How do I build a circuit?</summary><p>Drag a component from the library onto the board. Click an output pin, then an input pin to connect them.</p></details>
+    <details><summary>How do I run a simulation?</summary><p>Use Play to run continuously or Single Step to advance one tick at a time. Signals advance one gate depth per tick.</p></details>
+    <details><summary>Where are my circuits saved?</summary><p>Circuits are saved in this browser's local storage. Use Export JSON to create a portable backup.</p></details>
+    <details><summary>How do I use this on a phone?</summary><p>Open Library to search or place components. Pan and zoom the board with touch gestures.</p></details>
+    <p class="modal-note">Need help? Contact <strong>RATIKANTA SAHOO</strong> at <a href="mailto:ratikantasahoo149@gmail.com">ratikantasahoo149@gmail.com</a> or <a href="tel:+919078835620">+91 90788 35620</a>.</p>
+    <div class="modal-actions"><button id="btn-help-close" class="primary">Done</button></div>
+  </div>
+</div>
+
+<div id="cookie-banner" role="status" hidden>
+  <span>GateCraft uses this browser's local storage to save your circuits. It does not use tracking cookies.</span>
+  <button id="btn-cookie-dismiss" class="primary">Got it</button>
+</div>
+<button id="btn-back-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
+<details id="contact-fab">
+  <summary aria-label="Contact RATIKANTA SAHOO">Contact</summary>
+  <div class="contact-card">
+    <strong>RATIKANTA SAHOO</strong>
+    <a href="mailto:ratikantasahoo149@gmail.com">ratikantasahoo149@gmail.com</a>
+    <a href="tel:+919078835620">+91 90788 35620</a>
+  </div>
+</details>
+<div id="loading-overlay" aria-label="Loading GateCraft"><span class="loader"></span><span>Loading GateCraft…</span></div>
 <div id="context-menu" hidden></div>
 <div id="toast" hidden></div>
 

@@ -54,6 +54,15 @@ TypeScript, Fabric/Konva/React Flow/D3, any simulation library, any backend.
 - **Presets (11, all editable components + wires):** Half Adder, Full Adder,
   SR Latch (cross-coupled NOR), Half Subtractor, Full Subtractor, XOR/NAND/NOR
   Demonstrations, D Latch, 2-Bit Counter, Clocked Oscillator.
+- **Navigation and accessibility:** responsive Library menu, component/preset search,
+  skip-to-workspace link, keyboard-visible focus, reduced-motion support, scroll
+  progress, and a back-to-top control on scrollable layouts.
+- **Convenience and help:** copy the complete circuit JSON to the clipboard, print
+  stylesheet, expandable FAQ, confirmation dialogs, source-file last-updated date,
+  and floating email/phone contact links.
+- **Browser notice:** a dismissible notice explains that circuits are stored locally;
+  no tracking cookies are used. The initial loading indicator and interactive
+  hover/focus states respect reduced-motion and keyboard navigation.
 
 ## 5. Installation instructions
 
@@ -71,7 +80,7 @@ No build step. Either:
 ```
 GateCraft-Lite/
 ├── index.html
-├── css/  style.css · workspace.css · components.css · responsive.css
+├── css/  style.css · workspace.css · components.css · responsive.css · print.css
 ├── js/   utils.js · components.js · circuit.js · wiring.js · simulator.js
 │         renderer.js · interactions.js · serialization.js · storage.js
 │         history.js · presets.js · app.js

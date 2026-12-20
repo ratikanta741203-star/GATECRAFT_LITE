@@ -6,7 +6,7 @@
   var S = Circ.createState();
   var svg = U.$('#board');
   var history = new window.GCHistory(80);
-  var timer = null, toastTimer = null, clipboard = null;
+  var timer = null, toastTimer = null, clipboard = null, confirmResolver = null, confirmTrigger = null;
   var waveform = []; // {tick, v} for the watched signal
 
   /* ---------------- logging / toast ---------------- */
@@ -21,6 +21,41 @@
   function toast(msg, isErr) {
     var t = U.$('#toast'); t.textContent = msg; t.className = isErr ? 'error' : ''; t.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  function showConfirm(message) {
+    var modal = U.$('#confirm-modal');
+    confirmTrigger = document.activeElement;
+    U.$('#confirm-message').textContent = message;
+    modal.hidden = false;
+    U.$('#btn-confirm-cancel').focus();
+    return new Promise(function (resolve) { confirmResolver = resolve; });
+  }
+  function finishConfirm(accepted) {
+    if (!confirmResolver) return;
+    var resolve = confirmResolver;
+    confirmResolver = null;
+    U.$('#confirm-modal').hidden = true;
+    if (confirmTrigger && confirmTrigger.focus) confirmTrigger.focus();
+    confirmTrigger = null;
+    resolve(accepted);
+  }
+  function updateScrollUi() {
+    var doc = document.documentElement;
+    var scroller = document.scrollingElement || doc;
+    var maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    var scrollTop = scroller.scrollTop;
+    var progress = maxScroll > 0 ? Math.round((scrollTop / maxScroll) * 100) : 0;
+    var bar = U.$('#scroll-progress');
+    bar.style.width = progress + '%';
+    bar.setAttribute('aria-valuenow', String(progress));
+    U.$('#btn-back-top').classList.toggle('visible', scrollTop > 240 && maxScroll > 0);
+  }
+  function updateLastModified() {
+    var updated = new Date(document.lastModified);
+    if (isNaN(updated.getTime())) return;
+    var el = U.$('#last-updated');
+    el.dateTime = updated.toISOString();
+    el.textContent = updated.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   /* ---------------- snapshots / history ---------------- */
@@ -336,16 +371,35 @@
         if (applyCircuitData(built, 'Loaded preset: ' + p.name, built.seed)) { toast('Preset loaded: ' + p.name); if (p.id === 'counter-2bit' || p.id === 'oscillator') setRunning(true); }
       });
     });
+    U.$('#site-search').addEventListener('input', function (ev) {
+      var query = ev.target.value.trim().toLowerCase();
+      U.$$('#palette .palette-item').forEach(function (item) {
+        item.hidden = query !== '' && item.textContent.toLowerCase().indexOf(query) === -1;
+      });
+      U.$$('#palette .cat-title').forEach(function (title) {
+        var next = title.nextElementSibling, hasMatch = false;
+        while (next && !next.classList.contains('cat-title')) {
+          if (next.classList.contains('palette-item') && !next.hidden) hasMatch = true;
+          next = next.nextElementSibling;
+        }
+        title.hidden = query !== '' && !hasMatch;
+      });
+      U.$$('#preset-list [data-preset]').forEach(function (item) {
+        item.hidden = query !== '' && item.textContent.toLowerCase().indexOf(query) === -1;
+      });
+    });
   }
 
   /* ---------------- top bar / controls wiring ---------------- */
   function bindUI() {
     U.$('#btn-new').addEventListener('click', function () {
-      if (!confirm('Start a new empty circuit? Unsaved changes will be lost (export JSON first to keep them).')) return;
-      S.components = []; S.wires = []; S.selection = { kind: null, id: null };
-      Sim.resetSimulation(S); waveform = []; fitView();
-      U.$('#project-name').value = 'Untitled Circuit';
-      commit('New empty circuit created');
+      showConfirm('Start a new empty circuit? Unsaved changes will be lost (export JSON first to keep them).').then(function (accepted) {
+        if (!accepted) return;
+        S.components = []; S.wires = []; S.selection = { kind: null, id: null };
+        Sim.resetSimulation(S); waveform = []; fitView();
+        U.$('#project-name').value = 'Untitled Circuit';
+        commit('New empty circuit created');
+      });
     });
     U.$('#btn-save').addEventListener('click', function () {
       if (window.GCStorage.saveNow(S)) { toast('Saved to browser LocalStorage.'); log('Circuit saved to LocalStorage.'); }
@@ -367,6 +421,22 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       log('Exported JSON (' + S.components.length + ' components, ' + S.wires.length + ' wires).');
       toast('Circuit exported as JSON.');
+    });
+    U.$('#btn-copy-json').addEventListener('click', function () {
+      var payload = window.GCSerialization.serializeCircuit(S);
+      payload.projectName = U.$('#project-name').value;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        log('Copy failed: clipboard access is unavailable in this browser context.', true);
+        toast('Clipboard access unavailable. Use Export JSON instead.', true);
+        return;
+      }
+      navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(function () {
+        toast('Circuit JSON copied to clipboard.');
+        log('Copied circuit JSON to clipboard.');
+      }).catch(function () {
+        log('Copy failed: clipboard permission was denied.', true);
+        toast('Could not access the clipboard. Check browser permissions.', true);
+      });
     });
     U.$('#import-file').addEventListener('change', function (ev) {
       var f = ev.target.files[0]; ev.target.value = '';
@@ -390,9 +460,38 @@
     U.$('#btn-redo').addEventListener('click', doRedo);
     U.$('#btn-settings').addEventListener('click', function () { U.$('#settings-modal').hidden = false; });
     U.$('#btn-settings-close').addEventListener('click', function () { U.$('#settings-modal').hidden = true; });
+    U.$('#btn-help').addEventListener('click', function () { U.$('#help-modal').hidden = false; U.$('#btn-help-close').focus(); });
+    U.$('#btn-help-close').addEventListener('click', function () { U.$('#help-modal').hidden = true; U.$('#btn-help').focus(); });
+    U.$('#help-modal').addEventListener('click', function (ev) {
+      if (ev.target === ev.currentTarget) { ev.currentTarget.hidden = true; U.$('#btn-help').focus(); }
+    });
+    U.$('#btn-confirm-cancel').addEventListener('click', function () { finishConfirm(false); });
+    U.$('#btn-confirm-accept').addEventListener('click', function () { finishConfirm(true); });
+    U.$('#confirm-modal').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) finishConfirm(false); });
+    U.$('#btn-mobile-menu').addEventListener('click', function (ev) {
+      var open = !U.$('#layout').classList.contains('mobile-sidebar-open');
+      U.$('#layout').classList.toggle('mobile-sidebar-open', open);
+      ev.currentTarget.setAttribute('aria-expanded', String(open));
+      ev.currentTarget.textContent = open ? '✕ Close Library' : '☰ Library';
+      if (open && window.matchMedia('(max-width: 820px)').matches) U.$('#sidebar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    U.$('#btn-cookie-dismiss').addEventListener('click', function () {
+      U.$('#cookie-banner').hidden = true;
+      try { window.localStorage.setItem('gatecraft-cookie-notice-dismissed', '1'); }
+      catch (e) { log('Cookie notice preference could not be saved in this browser.', true); }
+    });
+    U.$('#btn-back-top').addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     U.$('#set-grid').addEventListener('change', function (ev) { S.settings.showGrid = ev.target.checked; commit(null, true); });
     U.$('#set-snap').addEventListener('change', function (ev) { S.settings.snap = ev.target.checked; commit(null, true); });
-    U.$('#btn-clear-storage').addEventListener('click', function () { window.GCStorage.clearSaved(); toast('Saved circuit cleared from this browser.'); });
+    U.$('#btn-clear-storage').addEventListener('click', function () {
+      showConfirm('Clear the saved circuit from this browser? The circuit currently open on the board will not be changed.').then(function (accepted) {
+        if (!accepted) return;
+        window.GCStorage.clearSaved();
+        toast('Saved circuit cleared from this browser.');
+      });
+    });
     U.$('#btn-grid').addEventListener('click', function () { S.settings.showGrid = !S.settings.showGrid; syncSettingInputs(); commit(null, true); });
 
     function speedChanged(v) {
@@ -429,7 +528,8 @@
       S.view.panY = r.height / 2 - (r.height / 2 - S.view.panY) * (nv / old);
       S.view.scale = nv; render();
     }
-    window.addEventListener('resize', function () { render(); });
+    window.addEventListener('resize', function () { render(); updateScrollUi(); });
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
   }
   function doUndo() {
     var prev = history.undo(snapshot());
@@ -445,6 +545,8 @@
     var tag = (ev.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'textarea' || tag === 'select';
     if (ev.key === 'Escape') {
+      if (!U.$('#confirm-modal').hidden) { finishConfirm(false); return; }
+      if (!U.$('#help-modal').hidden) { U.$('#help-modal').hidden = true; U.$('#btn-help').focus(); return; }
       if (!U.$('#settings-modal').hidden) { U.$('#settings-modal').hidden = true; return; }
       if (interactions && interactions.cancelWiring()) { log('Wiring cancelled.'); return; }
       S.selection = { kind: null, id: null }; render(); return;
@@ -479,6 +581,13 @@
   var interactions = null;
   function init() {
     buildPalette(); bindUI(); syncSettingInputs();
+    updateLastModified();
+    updateScrollUi();
+    try {
+      U.$('#cookie-banner').hidden = window.localStorage.getItem('gatecraft-cookie-notice-dismissed') === '1';
+    } catch (e) {
+      U.$('#cookie-banner').hidden = false;
+    }
     interactions = window.GCInteractions.attach({
       S: S, svg: svg,
       render: function (preview) { render(preview); },
@@ -503,7 +612,10 @@
       log('Loaded the Half Adder preset. Press Play, or flip Input A / B and Single Step.');
     }
     history.push(snapshot());
-    requestAnimationFrame(function () { fitView(); render(); });
+    requestAnimationFrame(function () {
+      fitView(); render(); updateScrollUi();
+      requestAnimationFrame(function () { U.$('#loading-overlay').classList.add('done'); });
+    });
     render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
